@@ -19,6 +19,10 @@ export class RestaurantsService {
     return area ? rows.filter((r) => r.area === area) : rows;
   }
 
+  findOpen(): Restaurant[] {
+    return this.repo.all().filter((r) => r.isOpen);
+  }
+
   findOne(id: number): Restaurant {
     const hit = this.repo.byId(id);
     if (!hit) throw new RestaurantNotFoundError(id);
@@ -27,6 +31,11 @@ export class RestaurantsService {
 
   create(dto: CreateRestaurantDto): Restaurant {
     const id = Math.max(0, ...this.repo.all().map((r) => r.id)) + 1;
-    return this.repo.save({ ...dto, id, isOpen: dto.isOpen ?? true });
+    return this.repo.save({
+      name: dto.name,
+      area: dto.area,
+      isOpen: dto.isOpen ?? true,
+      id,
+    });
   }
 }

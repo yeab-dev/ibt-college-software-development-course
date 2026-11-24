@@ -15,5 +15,6 @@ import {
       useClass: InMemoryRestaurantRepository,
     },
   ],
+  exports: [RestaurantsService],
 })
 export class RestaurantsModule {}

@@ -8,7 +8,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { DishesService } from './dishes.service.js';
-import type { CreateDishDto } from './dto/create-dish.dto.js';
+import { CreateDishDto } from './dto/create-dish.dto.js';
 
 @Controller('dishes')
 export class DishesController {

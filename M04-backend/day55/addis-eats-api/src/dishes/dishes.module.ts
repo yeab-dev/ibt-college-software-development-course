@@ -5,8 +5,10 @@ import {
   DISH_REPOSITORY,
   InMemoryDishRepository,
 } from './dishes.repository.js';
+import { RestaurantsModule } from '../restaurants/restaurants.module.js';
 
 @Module({
+  imports: [RestaurantsModule],
   controllers: [DishesController],
   providers: [
     DishesService,

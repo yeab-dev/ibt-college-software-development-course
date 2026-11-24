@@ -51,3 +51,15 @@ POST {{host}}/dishes
 Content-Type: application/json
 
 { "restaurantId": 1, "name": "Injera Firfir", "priceSantim": 18000 }
+
+### Only open restaurants (static route before /:id)
+GET {{host}}/restaurants/open
+
+### Filter by the fourth area
+GET {{host}}/restaurants?area=Megenagna
+
+### Dish with an unknown restaurant → 404
+POST {{host}}/dishes
+Content-Type: application/json
+
+{ "restaurantId": 999, "name": "Ghost dish", "priceSantim": 1000 }

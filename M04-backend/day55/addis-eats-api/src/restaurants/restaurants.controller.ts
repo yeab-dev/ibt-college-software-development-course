@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { RestaurantsService } from './restaurants.service.js';
 import type { Area } from './restaurant.types.js';
-import type { CreateRestaurantDto } from './dto/create-restaurant.dto.js';
+import { CreateRestaurantDto } from './dto/create-restaurant.dto.js';
 
 @Controller('restaurants')
 export class RestaurantsController {
@@ -18,6 +18,11 @@ export class RestaurantsController {
   @Get()
   findAll(@Query('area') area?: Area) {
     return this.restaurants.findAll(area);
+  }
+
+  @Get('open')
+  findOpen() {
+    return this.restaurants.findOpen();
   }
 
   @Get(':id')
