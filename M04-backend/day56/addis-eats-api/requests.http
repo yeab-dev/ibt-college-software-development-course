@@ -1,0 +1,118 @@
+@host = http://localhost:3000/api
+
+### ─── RESTAURANTS ──────────────────────────────────────
+
+### List every restaurant
+GET {{host}}/restaurants
+
+### Filter by delivery area
+GET {{host}}/restaurants?area=Bole
+
+### One restaurant
+GET {{host}}/restaurants/1
+
+### A restaurant that does not exist → 404
+GET {{host}}/restaurants/99
+
+### Create a restaurant
+POST {{host}}/restaurants
+Content-Type: application/json
+
+{ "name": "Sishu", "area": "Kazanchis" }
+
+### Invalid area → 400
+POST {{host}}/restaurants
+Content-Type: application/json
+
+{ "name": "Test Place", "area": "Adama" }
+
+### Unknown field stripped (whitelist) → no "hacked" in response
+POST {{host}}/restaurants
+Content-Type: application/json
+
+{ "name": "Clean Place", "area": "Bole", "hacked": true }
+
+### ─── DISHES ───────────────────────────────────────────
+
+### List every dish
+GET {{host}}/dishes
+
+### Filter dishes by restaurant
+GET {{host}}/dishes?restaurantId=1
+
+### One dish
+GET {{host}}/dishes/1
+
+### A dish that does not exist → 404
+GET {{host}}/dishes/99
+
+### Create a dish
+POST {{host}}/dishes
+Content-Type: application/json
+
+{ "restaurantId": 1, "name": "Injera Firfir", "priceSantim": 18000 }
+
+### Only open restaurants (static route before /:id)
+GET {{host}}/restaurants/open
+
+### Filter by the fourth area
+GET {{host}}/restaurants?area=Megenagna
+
+### Dish with an unknown restaurant → 404
+POST {{host}}/dishes
+Content-Type: application/json
+
+{ "restaurantId": 999, "name": "Ghost dish", "priceSantim": 1000 }
+
+### ─── DAY 56 — TWELVE ORDER / PAGING CALLS ─────────────
+
+### 1 · Orders page one
+GET {{host}}/orders
+
+### 2 · Orders page two (different records)
+GET {{host}}/orders?limit=5&offset=5
+
+### 3 · Filter by status and area
+GET {{host}}/orders?status=PENDING&area=Bole
+
+### 4 · Sort by total descending is a Day 57 convention; Day 56 sorts ascending
+GET {{host}}/orders?sort=totalSantim
+
+### 5 · Invalid limit cap → 400
+GET {{host}}/orders?limit=999
+
+### 6 · Static pending route, above /:id
+GET {{host}}/orders/pending
+
+### 7 · One order
+GET {{host}}/orders/1
+
+### 8 · Unknown order → 404
+GET {{host}}/orders/99999
+
+### 9 · Create an order → 201
+POST {{host}}/orders
+Content-Type: application/json
+
+{ "customer": "Almaz", "area": "Bole", "restaurantId": 1 }
+
+### 10 · Legal status transition → 200
+PATCH {{host}}/orders/1/status
+Content-Type: application/json
+
+{ "status": "PREPARING" }
+
+### 11 · Illegal status value → 400
+PATCH {{host}}/orders/1/status
+Content-Type: application/json
+
+{ "status": "TELEPORTING" }
+
+### 12 · Delete twice → 204 then 404
+DELETE {{host}}/orders/14
+
+### Extra · sub-resource routes and paging
+GET {{host}}/restaurants/1/dishes?limit=2
+GET {{host}}/restaurants/1/orders
+GET {{host}}/restaurants/99/orders
+GET {{host}}/dishes?restaurantId=1&limit=2&offset=2
