@@ -1,0 +1,53 @@
+@host = http://localhost:3000/api/v1
+@key = local-test-key
+
+### 1 · Generated request id — every response carries x-request-id
+GET {{host}}/restaurants
+x-api-key: {{key}}
+
+### 2 · Caller-supplied id is echoed unchanged
+GET {{host}}/restaurants
+x-api-key: {{key}}
+x-request-id: mine-123
+
+### 3 · Error body now carries the same id (no longer null)
+GET {{host}}/orders/99999
+x-api-key: {{key}}
+x-request-id: err-7
+
+### 4 · Missing API key → 401
+DELETE {{host}}/orders/1
+
+### 5 · Wrong API key → 403
+DELETE {{host}}/orders/1
+x-api-key: wrong
+
+### 6 · Correct API key → 204
+DELETE {{host}}/orders/1
+x-api-key: {{key}}
+
+### 7 · @Roles("staff") blocks a non-staff caller → 403
+GET {{host}}/debug/staff
+x-api-key: {{key}}
+x-user-roles: customer
+
+### 8 · A staff caller passes → 200
+GET {{host}}/debug/staff
+x-api-key: {{key}}
+x-user-roles: staff
+
+### 9 · ParseAreaPipe normalises "bole" → "Bole"
+GET {{host}}/restaurants/by-area?area=bole
+x-api-key: {{key}}
+
+### 10 · ParseAreaPipe normalises "BOLE" → "Bole"
+GET {{host}}/restaurants/by-area?area=BOLE
+x-api-key: {{key}}
+
+### 11 · ParseAreaPipe rejects "adama" → 400 naming the parameter
+GET {{host}}/restaurants/by-area?area=adama
+x-api-key: {{key}}
+
+### 12 · Six-second handler → 408 after five seconds, with a log line
+GET {{host}}/debug/slow?ms=6000
+x-api-key: {{key}}
