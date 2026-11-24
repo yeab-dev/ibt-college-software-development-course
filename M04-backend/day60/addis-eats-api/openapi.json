@@ -1,0 +1,1060 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/restaurants": {
+      "get": {
+        "operationId": "RestaurantsController_findAll_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedRestaurantDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid filter, sort, fields or paging value"
+          },
+          "401": {
+            "description": "Missing x-api-key header"
+          },
+          "403": {
+            "description": "Wrong API key, or a role the caller lacks"
+          }
+        },
+        "summary": "List restaurants with area/open filters, sorting and sparse fields",
+        "tags": [
+          "restaurants"
+        ]
+      },
+      "post": {
+        "operationId": "RestaurantsController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRestaurantDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created, with Location header",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestaurantDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, including an unknown area"
+          },
+          "401": {
+            "description": "Missing x-api-key header"
+          },
+          "403": {
+            "description": "Wrong API key, or a role the caller lacks"
+          }
+        },
+        "summary": "Add a restaurant",
+        "tags": [
+          "restaurants"
+        ]
+      }
+    },
+    "/api/v1/restaurants/by-area": {
+      "get": {
+        "operationId": "RestaurantsController_byArea_v1",
+        "parameters": [
+          {
+            "name": "area",
+            "required": true,
+            "in": "query",
+            "description": "bole and BOLE both become Bole; adama is a 400",
+            "schema": {
+              "enum": [
+                "Bole",
+                "Kazanchis",
+                "Piassa",
+                "Megenagna"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaSummaryDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown area, or area omitted"
+          },
+          "401": {
+            "description": "Missing x-api-key header"
+          },
+          "403": {
+            "description": "Wrong API key, or a role the caller lacks"
+          }
+        },
+        "summary": "Count restaurants in one area (case-insensitive)",
+        "tags": [
+          "restaurants"
+        ]
+      }
+    },
+    "/api/v1/restaurants/{id}/dishes": {
+      "get": {
+        "operationId": "RestaurantsController_findDishes_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedDishDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id or paging value is invalid"
+          },
+          "401": {
+            "description": "Missing x-api-key header"
+          },
+          "403": {
+            "description": "Wrong API key, or a role the caller lacks"
+          },
+          "404": {
+            "description": "No restaurant with that id"
+          }
+        },
+        "summary": "Menu of one restaurant",
+        "tags": [
+          "restaurants"
+        ]
+      }
+    },
+    "/api/v1/restaurants/{id}/orders": {
+      "get": {
+        "operationId": "RestaurantsController_findOrders_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedOrderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id or filter is invalid"
+          },
+          "401": {
+            "description": "Missing x-api-key header"
+          },
+          "403": {
+            "description": "Wrong API key, or a role the caller lacks"
+          },
+          "404": {
+            "description": "No restaurant with that id"
+          }
+        },
+        "summary": "Orders placed at one restaurant",
+        "tags": [
+          "restaurants"
+        ]
+      }
+    },
+    "/api/v1/restaurants/{id}": {
+      "get": {
+        "operationId": "RestaurantsController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestaurantDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id is not an integer"
+          },
+          "401": {
+            "description": "Missing x-api-key header"
+          },
+          "403": {
+            "description": "Wrong API key, or a role the caller lacks"
+          },
+          "404": {
+            "description": "No restaurant with that id"
+          }
+        },
+        "summary": "One restaurant by id",
+        "tags": [
+          "restaurants"
+        ]
+      }
+    },
+    "/api/v1/dishes": {
+      "get": {
+        "operationId": "DishesController_findAll_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedDishDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid filter or paging value"
+          },
+          "401": {
+            "description": "Missing x-api-key header"
+          },
+          "403": {
+            "description": "Wrong API key, or a role the caller lacks"
+          }
+        },
+        "summary": "List dishes, optionally filtered by restaurant",
+        "tags": [
+          "dishes"
+        ]
+      },
+      "post": {
+        "operationId": "DishesController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDishDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created, with Location header",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DishDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "401": {
+            "description": "Missing x-api-key header"
+          },
+          "403": {
+            "description": "Wrong API key, or a role the caller lacks"
+          },
+          "404": {
+            "description": "Restaurant does not exist"
+          },
+          "409": {
+            "description": "Restaurant is closed"
+          }
+        },
+        "summary": "Add a dish to a restaurant menu",
+        "tags": [
+          "dishes"
+        ]
+      }
+    },
+    "/api/v1/dishes/{id}": {
+      "get": {
+        "operationId": "DishesController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DishDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id is not an integer"
+          },
+          "401": {
+            "description": "Missing x-api-key header"
+          },
+          "403": {
+            "description": "Wrong API key, or a role the caller lacks"
+          },
+          "404": {
+            "description": "No dish with that id"
+          }
+        },
+        "summary": "One dish by id",
+        "tags": [
+          "dishes"
+        ]
+      }
+    },
+    "/api/v1/orders": {
+      "get": {
+        "operationId": "OrdersController_findAll_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Page of orders",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedOrderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid status, area, sort or paging value"
+          },
+          "401": {
+            "description": "Missing x-api-key header"
+          },
+          "403": {
+            "description": "Wrong API key, or a role the caller lacks"
+          }
+        },
+        "summary": "List orders with paging, status/area filters and sorting",
+        "tags": [
+          "orders"
+        ]
+      },
+      "post": {
+        "operationId": "OrdersController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created, with Location header",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, including lines.0.dishId"
+          },
+          "401": {
+            "description": "Missing x-api-key header"
+          },
+          "403": {
+            "description": "Wrong API key, or a role the caller lacks"
+          },
+          "404": {
+            "description": "Restaurant or dish does not exist"
+          },
+          "409": {
+            "description": "Restaurant is closed, or a dish belongs to another menu"
+          }
+        },
+        "summary": "Place an order; totalSantim is computed from the dishes",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/api/v1/orders/{id}": {
+      "get": {
+        "operationId": "OrdersController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id is not an integer"
+          },
+          "401": {
+            "description": "Missing x-api-key header"
+          },
+          "403": {
+            "description": "Wrong API key, or a role the caller lacks"
+          },
+          "404": {
+            "description": "No order with that id"
+          }
+        },
+        "summary": "One order by id",
+        "tags": [
+          "orders"
+        ]
+      },
+      "delete": {
+        "operationId": "OrdersController_remove_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted, or already absent"
+          },
+          "400": {
+            "description": "id is not an integer"
+          },
+          "401": {
+            "description": "Missing x-api-key header"
+          },
+          "403": {
+            "description": "Wrong API key, or a role the caller lacks"
+          }
+        },
+        "summary": "Delete an order; a second call is still 204",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/api/v1/orders/{id}/status": {
+      "patch": {
+        "operationId": "OrdersController_updateStatus_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown status value"
+          },
+          "401": {
+            "description": "Missing x-api-key header"
+          },
+          "403": {
+            "description": "Wrong API key, or a role the caller lacks"
+          },
+          "404": {
+            "description": "No order with that id"
+          },
+          "409": {
+            "description": "That transition is not allowed"
+          }
+        },
+        "summary": "Move an order to the next allowed status",
+        "tags": [
+          "orders"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Addis Eats API",
+    "description": "Food delivery for Addis Ababa. Money is in whole santim, not birr: 24000 means ETB 240.00. Phone numbers use TeleBirr format (09xxxxxxxx or +2519xxxxxxxx). Every route needs the x-api-key header; orders are priced by the server from the dishes on the menu.",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "restaurants",
+      "description": "Kitchens that take orders"
+    },
+    {
+      "name": "dishes",
+      "description": "Items on a restaurant menu"
+    },
+    {
+      "name": "orders",
+      "description": "Customer orders and their status"
+    }
+  ],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "api-key": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key"
+      }
+    },
+    "schemas": {
+      "RestaurantDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Yod Abyssinia"
+          },
+          "area": {
+            "enum": [
+              "Bole",
+              "Kazanchis",
+              "Piassa",
+              "Megenagna"
+            ],
+            "type": "string",
+            "example": "Bole"
+          },
+          "isOpen": {
+            "type": "boolean",
+            "example": true,
+            "description": "Closed kitchens stay in the list"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "area",
+          "isOpen"
+        ]
+      },
+      "PagedRestaurantDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestaurantDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "example": 5,
+            "description": "Count after filtering, before paging"
+          },
+          "limit": {
+            "type": "number",
+            "example": 20,
+            "maximum": 50
+          },
+          "offset": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ]
+      },
+      "AreaSummaryDto": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "enum": [
+              "Bole",
+              "Kazanchis",
+              "Piassa",
+              "Megenagna"
+            ],
+            "type": "string",
+            "example": "Bole",
+            "description": "Normalised input"
+          },
+          "total": {
+            "type": "number",
+            "example": 2
+          },
+          "restaurants": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "area",
+          "total",
+          "restaurants"
+        ]
+      },
+      "DishDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "restaurantId": {
+            "type": "number",
+            "example": 1,
+            "description": "Owning restaurant id"
+          },
+          "name": {
+            "type": "string",
+            "example": "Doro Wat"
+          },
+          "priceSantim": {
+            "type": "number",
+            "example": 35000,
+            "description": "Whole santim. 35000 is ETB 350.00."
+          }
+        },
+        "required": [
+          "id",
+          "restaurantId",
+          "name",
+          "priceSantim"
+        ]
+      },
+      "PagedDishDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DishDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "example": 8,
+            "description": "Count after filtering, before paging"
+          },
+          "limit": {
+            "type": "number",
+            "example": 20,
+            "maximum": 50
+          },
+          "offset": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ]
+      },
+      "OrderLineDtoResponse": {
+        "type": "object",
+        "properties": {
+          "dishId": {
+            "type": "number",
+            "example": 1
+          },
+          "quantity": {
+            "type": "number",
+            "example": 2
+          },
+          "unitPriceSantim": {
+            "type": "number",
+            "example": 35000,
+            "description": "Price captured from the dish at order time, in santim"
+          }
+        },
+        "required": [
+          "dishId",
+          "quantity",
+          "unitPriceSantim"
+        ]
+      },
+      "OrderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 15
+          },
+          "customer": {
+            "type": "string",
+            "example": "Almaz"
+          },
+          "area": {
+            "enum": [
+              "Bole",
+              "Kazanchis",
+              "Piassa",
+              "Megenagna"
+            ],
+            "type": "string",
+            "example": "Bole"
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "PREPARING",
+              "ON_THE_WAY",
+              "DELIVERED",
+              "CANCELLED"
+            ],
+            "type": "string",
+            "example": "PENDING"
+          },
+          "restaurantId": {
+            "type": "number",
+            "example": 1
+          },
+          "telebirrPhone": {
+            "type": "string",
+            "example": "0912345678",
+            "description": "TeleBirr number; redacted from logs"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderLineDtoResponse"
+            }
+          },
+          "isScheduled": {
+            "type": "boolean",
+            "example": false
+          },
+          "scheduledFor": {
+            "type": "string",
+            "example": "2030-01-01T00:00:00.000Z"
+          },
+          "totalSantim": {
+            "type": "number",
+            "example": 70000,
+            "description": "Computed by the server from the lines; a client value is ignored"
+          }
+        },
+        "required": [
+          "id",
+          "customer",
+          "area",
+          "status",
+          "restaurantId",
+          "totalSantim"
+        ]
+      },
+      "PagedOrderDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "example": 14,
+            "description": "Count after filtering, before paging"
+          },
+          "limit": {
+            "type": "number",
+            "example": 20,
+            "maximum": 50
+          },
+          "offset": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ]
+      },
+      "CreateRestaurantDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Display name.",
+            "example": "Sishu",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "area": {
+            "type": "string",
+            "description": "Delivery area.",
+            "example": "Kazanchis",
+            "enum": [
+              "Bole",
+              "Kazanchis",
+              "Piassa",
+              "Megenagna"
+            ]
+          },
+          "isOpen": {
+            "type": "boolean",
+            "description": "Defaults to true.",
+            "example": true
+          }
+        },
+        "required": [
+          "name",
+          "area"
+        ]
+      },
+      "CreateDishDto": {
+        "type": "object",
+        "properties": {
+          "restaurantId": {
+            "type": "number",
+            "description": "Existing restaurant id.",
+            "example": 1,
+            "minimum": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "Menu name.",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "priceSantim": {
+            "type": "number",
+            "description": "Whole santim, not birr: 18000 is ETB 180.00.",
+            "example": 18000,
+            "minimum": 1
+          }
+        },
+        "required": [
+          "restaurantId",
+          "name",
+          "priceSantim"
+        ]
+      },
+      "OrderLineDto": {
+        "type": "object",
+        "properties": {
+          "dishId": {
+            "type": "number",
+            "description": "Dish id from GET /dishes. It must belong to the chosen restaurant.",
+            "example": 1,
+            "minimum": 1
+          },
+          "quantity": {
+            "type": "number",
+            "description": "How many portions.",
+            "example": 2,
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "dishId",
+          "quantity"
+        ]
+      },
+      "CreateOrderDto": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "description": "At least one dish from this restaurant's menu, at most ten lines.",
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderLineDto"
+            }
+          },
+          "customer": {
+            "type": "string",
+            "description": "Customer's full name as they gave it.",
+            "example": "Almaz",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "area": {
+            "type": "string",
+            "description": "One of the four Addis Ababa delivery areas.",
+            "example": "Bole",
+            "enum": [
+              "Bole",
+              "Kazanchis",
+              "Piassa",
+              "Megenagna"
+            ]
+          },
+          "restaurantId": {
+            "type": "number",
+            "description": "Kitchen to order from.",
+            "example": 1
+          },
+          "telebirrPhone": {
+            "type": "string",
+            "description": "TeleBirr number: 09xxxxxxxx or +2519xxxxxxxx. Redacted from logs.",
+            "example": "0912345678"
+          },
+          "isScheduled": {
+            "type": "boolean",
+            "description": "Set true only when a future scheduledFor is supplied.",
+            "example": false
+          },
+          "scheduledFor": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Required and in the future when isScheduled is true.",
+            "example": "2030-01-01T00:00:00.000Z"
+          },
+          "totalSantim": {
+            "type": "number",
+            "description": "Whole santim. The server recomputes this from the lines and ignores the\nvalue you send; it is validated only so a wrong amount gets a clear 400.",
+            "example": 70000
+          }
+        },
+        "required": [
+          "lines",
+          "customer",
+          "area",
+          "restaurantId",
+          "telebirrPhone"
+        ]
+      },
+      "UpdateStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Only states reachable from the order's current status are accepted;\na well-formed but illegal move is 409.",
+            "example": "PREPARING",
+            "enum": [
+              "PENDING",
+              "PREPARING",
+              "ON_THE_WAY",
+              "DELIVERED",
+              "CANCELLED"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "api-key": []
+    }
+  ]
+}

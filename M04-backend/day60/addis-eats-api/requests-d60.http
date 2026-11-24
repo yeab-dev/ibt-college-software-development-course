@@ -1,0 +1,43 @@
+@host = http://localhost:3000
+@api = {{host}}/api/v1
+@key = local-test-key
+@trace = d60-trace-http
+
+### 1 · Swagger UI — click Authorize and enter the key above
+GET {{host}}/docs
+
+### 2 · The same document as JSON
+GET {{host}}/docs-json
+
+### 3 · Try it out — place a real order.
+# The body below matches the @example values on CreateOrderDto.
+# totalSantim is deliberately 1: the server prices the order from the menu.
+# authorization and the phone are included so check-logs.sh can prove redaction.
+POST {{api}}/orders
+Content-Type: application/json
+x-api-key: {{key}}
+x-request-id: {{trace}}
+authorization: Bearer super-secret-token
+
+{
+  "customer": "Almaz",
+  "area": "Bole",
+  "restaurantId": 1,
+  "telebirrPhone": "0912345678",
+  "lines": [{ "dishId": 1, "quantity": 2 }],
+  "totalSantim": 1
+}
+
+### 4 · Look for the order in the log by request id (stdout when not redirected)
+# Every line from call 3 carries a top-level "requestId": "d60-trace-http".
+
+### 5 · Prove no secret or phone was logged
+# ./check-logs.sh
+
+### 6 · Export the contract, then commit openapi.json
+# EXPORT_OPENAPI=1 API_KEY={{key}} npm run start
+
+### 7 · In production both documentation paths are gone
+# NODE_ENV=production API_KEY={{key}} npm run start
+# GET {{host}}/docs        -> 404
+# GET {{host}}/docs-json   -> 404
