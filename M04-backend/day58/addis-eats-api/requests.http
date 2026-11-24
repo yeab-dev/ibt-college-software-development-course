@@ -1,0 +1,146 @@
+@host = http://localhost:3000/api/v1
+
+### ─── RESTAURANTS ──────────────────────────────────────
+
+### List — now versioned
+GET {{host}}/restaurants
+
+### Filter by area (comma-separated multi-value)
+GET {{host}}/restaurants?area=Bole,Kazanchis
+
+### Filter by the open flag (the renamed /restaurants/open route)
+GET {{host}}/restaurants?isOpen=true
+
+### Descending sort
+GET {{host}}/restaurants?sort=-name
+
+### Sparse fields — response shrinks to id, name, area
+GET {{host}}/restaurants?fields=id,name,area&limit=2
+
+### One restaurant
+GET {{host}}/restaurants/1
+
+### Unknown restaurant → 404
+GET {{host}}/restaurants/99
+
+### Create → 201 with Location
+POST {{host}}/restaurants
+Content-Type: application/json
+
+{ "name": "Sishu", "area": "Kazanchis" }
+
+### Invalid area → 400
+POST {{host}}/restaurants
+Content-Type: application/json
+
+{ "name": "Test Place", "area": "Adama" }
+
+### ─── DISHES ───────────────────────────────────────────
+
+### List
+GET {{host}}/dishes
+
+### Filter by restaurant and page
+GET {{host}}/dishes?restaurantId=1&limit=2&offset=2
+
+### One dish
+GET {{host}}/dishes/1
+
+### Unknown dish → 404
+GET {{host}}/dishes/99
+
+### Create → 201 with Location
+POST {{host}}/dishes
+Content-Type: application/json
+
+{ "restaurantId": 1, "name": "Injera Firfir", "priceSantim": 18000 }
+
+### Unknown parent → 404
+POST {{host}}/dishes
+Content-Type: application/json
+
+{ "restaurantId": 999, "name": "Ghost dish", "priceSantim": 1000 }
+
+### ─── ORDERS ───────────────────────────────────────────
+
+### List (the renamed /orders/pending route is this filter)
+GET {{host}}/orders?status=PENDING
+
+### Multiple statuses, one key
+GET {{host}}/orders?status=PENDING,PREPARING
+
+### Status and area together, descending by total
+GET {{host}}/orders?status=PENDING&area=Bole&sort=-totalSantim
+
+### Page two
+GET {{host}}/orders?limit=5&offset=5
+
+### limit cap → 400
+GET {{host}}/orders?limit=999
+
+### One order
+GET {{host}}/orders/1
+
+### Unknown order → 404
+GET {{host}}/orders/99999
+
+### Create → 201, total priced on the server
+POST {{host}}/orders
+Content-Type: application/json
+
+{ "customer": "Almaz", "area": "Bole", "restaurantId": 1, "telebirrPhone": "0912345678", "lines": [{ "dishId": 1, "quantity": 2 }] }
+
+### Bad TeleBirr phone → 400 with the actionable message
+POST {{host}}/orders
+Content-Type: application/json
+
+{ "customer": "Almaz", "area": "Bole", "restaurantId": 1, "telebirrPhone": "0812345678", "lines": [{ "dishId": 1, "quantity": 1 }] }
+
+### Closed restaurant → 409
+POST {{host}}/orders
+Content-Type: application/json
+
+{ "customer": "Almaz", "area": "Kazanchis", "restaurantId": 3, "telebirrPhone": "0912345678", "lines": [{ "dishId": 5, "quantity": 1 }] }
+
+### Dish from another restaurant → 409
+POST {{host}}/orders
+Content-Type: application/json
+
+{ "customer": "Almaz", "area": "Bole", "restaurantId": 1, "telebirrPhone": "0912345678", "lines": [{ "dishId": 7, "quantity": 1 }] }
+
+### Cross-field rule → 400 naming scheduledFor
+POST {{host}}/orders
+Content-Type: application/json
+
+{ "customer": "Almaz", "area": "Bole", "restaurantId": 1, "telebirrPhone": "0912345678", "lines": [{ "dishId": 1, "quantity": 1 }], "isScheduled": true }
+
+### PENDING → DELIVERED → 409
+PATCH {{host}}/orders/1/status
+Content-Type: application/json
+
+{ "status": "DELIVERED" }
+
+### Legal transition → 200
+PATCH {{host}}/orders/1/status
+Content-Type: application/json
+
+{ "status": "PREPARING" }
+
+### Illegal status → 400
+PATCH {{host}}/orders/2/status
+Content-Type: application/json
+
+{ "status": "TELEPORTING" }
+
+### Delete twice → 204, then 204 again (idempotent)
+DELETE {{host}}/orders/14
+DELETE {{host}}/orders/14
+
+### ─── SUB-RESOURCES AND VERSIONING ─────────────────────
+
+GET {{host}}/restaurants/1/dishes?limit=2
+GET {{host}}/restaurants/1/orders
+GET {{host}}/restaurants/99/orders
+
+### Unversioned path → 404
+GET http://localhost:3000/api/restaurants
