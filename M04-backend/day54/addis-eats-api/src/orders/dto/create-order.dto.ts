@@ -1,0 +1,31 @@
+import {
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  Min,
+} from 'class-validator';
+import { AREAS, type Area } from '../orders.types.js';
+
+export class CreateOrderDto {
+  @IsString()
+  @IsNotEmpty()
+  customerName!: string;
+
+  @IsIn(AREAS)
+  area!: Area;
+
+  @IsInt()
+  @Min(1)
+  @Max(1_000_000)
+  totalSantim!: number;
+
+  @IsOptional()
+  @Matches(/^(?:\+251|0)9\d{8}$/, {
+    message: 'telebirrPhone must be a valid TeleBirr number',
+  })
+  telebirrPhone?: string;
+}
