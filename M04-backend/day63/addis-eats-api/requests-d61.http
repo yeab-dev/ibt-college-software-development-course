@@ -1,0 +1,87 @@
+@host = http://localhost:3000
+@api = {{host}}/api/v1
+# Paste the accessToken and refreshToken from call 2 (or call 8) below.
+@access = <accessToken from login>
+@refresh = <refreshToken from login>
+@newEmail = almaz.d61@example.com
+@demoPassword = AddisEats123!
+
+### 0 · Start the API with two DIFFERENT random secrets in .env
+# node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+# JWT_ACCESS_SECRET=<first value>
+# JWT_REFRESH_SECRET=<second value>
+# npm run start
+
+### 1 · Register — 201, a clean user object, never a hash
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{newEmail}}",
+  "password": "RegisterPass123"
+}
+
+### 2 · Login — 200 with accessToken + refreshToken
+# Seeded demo users: almaz@, courier@, kitchen@, staff@example.com
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "almaz@example.com",
+  "password": "{{demoPassword}}"
+}
+
+### 3 · /auth/me — 200 with the user carried by the token
+GET {{api}}/auth/me
+Authorization: Bearer {{access}}
+
+### 4 · Public menu — 200 with NO token
+GET {{api}}/restaurants
+
+### 5 · Protected orders — 401 without a token, 200 with one
+GET {{api}}/orders
+
+GET {{api}}/orders
+Authorization: Bearer {{access}}
+
+### 6 · Forged payload — 401. Change a role in the payload, keep the signature.
+# ./auth-flow.sh does this programmatically; it must answer 401.
+
+### 7 · Roles — customer 403, staff 201
+POST {{api}}/restaurants
+Authorization: Bearer {{access}}
+Content-Type: application/json
+
+{
+  "name": "Sishu Kitchen",
+  "area": "Kazanchis"
+}
+
+### 8 · Refresh — 200 with TWO NEW tokens; the old refresh is now dead
+POST {{api}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refresh}}"
+}
+
+### 9 · Replay the old refresh token — 401
+POST {{api}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refresh}}"
+}
+
+### 10 · An access token is not a refresh token — 401
+POST {{api}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{access}}"
+}
+
+### 11 · Full automated proof, redaction and the bad-request suite
+# ./auth-flow.sh
+# ./check-logs.sh
+# TOKEN='<accessToken>' ./bad-requests/run-all.sh
