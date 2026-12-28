@@ -1,0 +1,678 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Addis Eats API",
+    "version": "1.0.0",
+    "description": "Food delivery for Addis Ababa. Money in whole santim. Bearer access token from POST /api/v1/auth/login."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Credentials": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "almaz@example.com"
+          },
+          "password": {
+            "type": "string",
+            "example": "AddisEats123!"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "path",
+          "timestamp",
+          "requestId"
+        ]
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "app"
+        ],
+        "summary": "Liveness",
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "created"
+          },
+          "400": {
+            "description": "bad request"
+          },
+          "409": {
+            "description": "conflict"
+          },
+          "429": {
+            "description": "throttled"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "tokens"
+          },
+          "401": {
+            "description": "invalid credentials"
+          },
+          "429": {
+            "description": "throttled"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Rotate tokens",
+        "responses": {
+          "200": {
+            "description": "tokens"
+          },
+          "401": {
+            "description": "invalid"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Current user",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "user"
+          },
+          "401": {
+            "description": "unauthenticated"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Logout",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "cleared"
+          },
+          "401": {
+            "description": "unauthenticated"
+          }
+        }
+      }
+    },
+    "/api/v1/restaurants": {
+      "get": {
+        "tags": [
+          "restaurants"
+        ],
+        "summary": "List restaurants",
+        "responses": {
+          "200": {
+            "description": "page"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "restaurants"
+        ],
+        "summary": "Create restaurant (staff)",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "created"
+          },
+          "403": {
+            "description": "forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/restaurants/by-area": {
+      "get": {
+        "tags": [
+          "restaurants"
+        ],
+        "summary": "Area summary",
+        "parameters": [
+          {
+            "name": "area",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Bole",
+                "Kazanchis",
+                "Piassa",
+                "Megenagna"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "summary"
+          },
+          "400": {
+            "description": "unknown area"
+          }
+        }
+      }
+    },
+    "/api/v1/restaurants/{id}": {
+      "get": {
+        "tags": [
+          "restaurants"
+        ],
+        "summary": "One restaurant",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "restaurant"
+          },
+          "404": {
+            "description": "missing"
+          }
+        }
+      }
+    },
+    "/api/v1/restaurants/{id}/dishes": {
+      "get": {
+        "tags": [
+          "restaurants"
+        ],
+        "summary": "Menu of one restaurant",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "page of dishes"
+          },
+          "404": {
+            "description": "missing"
+          }
+        }
+      }
+    },
+    "/api/v1/restaurants/{id}/orders": {
+      "get": {
+        "tags": [
+          "restaurants"
+        ],
+        "summary": "Orders at one restaurant",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "page of orders"
+          },
+          "404": {
+            "description": "missing"
+          }
+        }
+      }
+    },
+    "/api/v1/restaurants/{id}/image": {
+      "post": {
+        "tags": [
+          "restaurants"
+        ],
+        "summary": "Upload restaurant image",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "updated"
+          },
+          "422": {
+            "description": "not an image"
+          }
+        }
+      }
+    },
+    "/api/v1/dishes": {
+      "get": {
+        "tags": [
+          "dishes"
+        ],
+        "summary": "List dishes",
+        "responses": {
+          "200": {
+            "description": "page"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "dishes"
+        ],
+        "summary": "Add dish",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "created"
+          },
+          "403": {
+            "description": "forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/dishes/{id}": {
+      "get": {
+        "tags": [
+          "dishes"
+        ],
+        "summary": "One dish",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "dish"
+          },
+          "404": {
+            "description": "missing"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "dishes"
+        ],
+        "summary": "Edit own dish",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "updated"
+          },
+          "400": {
+            "description": "validation"
+          },
+          "404": {
+            "description": "missing or other kitchen"
+          }
+        }
+      }
+    },
+    "/api/v1/dishes/{id}/image": {
+      "post": {
+        "tags": [
+          "dishes"
+        ],
+        "summary": "Upload dish image",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "updated"
+          },
+          "422": {
+            "description": "not an image"
+          }
+        }
+      }
+    },
+    "/api/v1/orders": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Visible orders",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "page"
+          },
+          "401": {
+            "description": "unauthenticated"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Place an order",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "created"
+          },
+          "400": {
+            "description": "validation"
+          },
+          "404": {
+            "description": "unknown dish or restaurant"
+          },
+          "409": {
+            "description": "closed or off-menu"
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{id}": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "One order (policy)",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "order"
+          },
+          "404": {
+            "description": "missing or not visible"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Cancel own PENDING order",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "cancelled"
+          },
+          "403": {
+            "description": "forbidden"
+          },
+          "404": {
+            "description": "not visible"
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{id}/status": {
+      "patch": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Advance status",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "updated"
+          },
+          "403": {
+            "description": "forbidden"
+          },
+          "409": {
+            "description": "illegal transition"
+          }
+        }
+      }
+    },
+    "/api/v1/support-messages": {
+      "get": {
+        "tags": [
+          "support"
+        ],
+        "summary": "Own support messages",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "list"
+          },
+          "401": {
+            "description": "unauthenticated"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "support"
+        ],
+        "summary": "Triage a message",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "created"
+          },
+          "400": {
+            "description": "validation"
+          }
+        }
+      }
+    }
+  }
+}

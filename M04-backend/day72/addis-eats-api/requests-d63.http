@@ -1,0 +1,80 @@
+@base = http://localhost:3000/api/v1
+@token = {{login.response.body.accessToken}}
+
+### Day 63 — run `npm run start` first. NODE_ENV=production hides /docs.
+
+# 1 · A token for the attack list (keep this call low: strict limit is 5/15 min)
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "almaz@example.com",
+  "password": "AddisEats123!"
+}
+
+###
+
+# 2 · CORS preflight: addiseats.et is allowed, evil.example is not
+OPTIONS {{base}}/orders
+Origin: https://addiseats.et
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: content-type, authorization
+
+###
+
+OPTIONS {{base}}/orders
+Origin: https://evil.example
+Access-Control-Request-Method: POST
+
+###
+
+# 3 · Mass assignment: 400 naming "roles", no staff user created
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "escalate@example.com",
+  "password": "StrongPass123",
+  "roles": ["staff"]
+}
+
+###
+
+# 4 · NoSQL-shaped input: 400 from @IsEmail()
+# @name nosql
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": { "$gt": "" },
+  "password": "StrongPass123"
+}
+
+###
+
+# 5 · Object-level authorisation: a stranger's order is a 404
+GET {{base}}/orders/2
+Authorization: Bearer {{token}}
+
+###
+
+# 6 · An action refused on a visible order is a 403
+DELETE {{base}}/orders/9
+Authorization: Bearer {{token}}
+
+###
+
+# 7 · Health check: never throttled, even after 300 other requests
+GET {{base}}/health
+
+###
+
+# 8 · Swagger is gated by NODE_ENV=production — expect 404 there
+GET http://localhost:3000/docs
+
+###
+
+# 9 · In production the response must carry HSTS and no X-Powered-By.
+#     Use curl -I: REST Client does not show every header.
+GET {{base}}/restaurants

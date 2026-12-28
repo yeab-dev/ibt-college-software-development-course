@@ -1,0 +1,22 @@
+@base = http://localhost:3000/api/v1
+@pass = AddisEats123!
+
+### Login as Almaz
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"email":"almaz@example.com","password":"{{pass}}"}
+
+@token = {{login.response.body.accessToken}}
+
+### Place an order
+POST {{base}}/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"restaurantId":1,"lines":[{"dishId":1,"quantity":2}]}
+
+### Visible orders
+GET {{base}}/orders
+Authorization: Bearer {{token}}

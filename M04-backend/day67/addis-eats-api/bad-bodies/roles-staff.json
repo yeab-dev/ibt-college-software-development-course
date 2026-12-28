@@ -1,0 +1,5 @@
+{
+  "email": "escalate@example.com",
+  "password": "StrongPass123",
+  "roles": ["staff"]
+}

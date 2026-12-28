@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Addis Eats live</title></head>
+<body>
+<h1>Addis Eats live</h1>
+<p>Paste an access token, connect, then join an order room.</p>
+<input id="token" size="70" placeholder="Bearer token">
+<input id="orderId" size="8" value="1">
+<button id="connect">Connect</button>
+<pre id="log"></pre>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const log = (m) => { document.getElementById('log').textContent += m + '\n'; };
+document.getElementById('connect').onclick = () => {
+  const token = document.getElementById('token').value.trim();
+  const socket = io('/orders', { auth: { token } });
+  socket.on('connect', () => {
+    log('connected');
+    socket.emit('join:order', { orderId: Number(document.getElementById('orderId').value) }, (r) => log('join ' + JSON.stringify(r)));
+  });
+  socket.on('order.status', (e) => log('status ' + JSON.stringify(e)));
+  socket.on('dish.updated', (e) => log('dish ' + JSON.stringify(e)));
+  socket.on('connect_error', (e) => log('error ' + e.message));
+};
+</script>
+</body></html>

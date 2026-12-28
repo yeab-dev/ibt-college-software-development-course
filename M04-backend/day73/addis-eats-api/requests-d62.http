@@ -1,0 +1,85 @@
+@host = http://localhost:3000
+@api = {{host}}/api/v1
+@password = AddisEats123!
+# Paste the accessToken from the relevant login below into these four variables.
+@almaz = <almaz accessToken>
+@dawit = <dawit accessToken>
+@courier = <courier accessToken>
+@staff = <staff accessToken>
+
+### 0 · Seeded callers (all use the same demo password)
+
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "almaz@example.com", "password": "{{password}}" }
+
+###
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "dawit@example.com", "password": "{{password}}" }
+
+###
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "courier@example.com", "password": "{{password}}" }
+
+###
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "staff@example.com", "password": "{{password}}" }
+
+### 1 · GET /orders/1 — 200 for Almaz and Staff; 404 for Dawit and Courier
+GET {{api}}/orders/1
+Authorization: Bearer {{almaz}}
+
+###
+GET {{api}}/orders/1
+Authorization: Bearer {{dawit}}
+
+###
+GET {{api}}/orders/1
+Authorization: Bearer {{staff}}
+
+### 2 · GET /orders/2 — Dawit owns it, Courier is assigned to it
+GET {{api}}/orders/2
+Authorization: Bearer {{courier}}
+
+### 3 · GET /orders — collection filtering, not just the member
+# Almaz: total 4, all customerId=1. Dawit: 4, customerId=2.
+# Courier: 3, courierId=3. Staff: 14. Kitchen: 4, restaurantId=1.
+GET {{api}}/orders
+Authorization: Bearer {{courier}}
+
+### 4 · DELETE /orders/1 — 204 owner/staff, 404 stranger, 403 courier (role)
+DELETE {{api}}/orders/1
+Authorization: Bearer {{almaz}}
+
+###
+DELETE {{api}}/orders/1
+Authorization: Bearer {{courier}}
+
+### 4b · Own but ON_THE_WAY: a real 403, not a 404
+DELETE {{api}}/orders/9
+Authorization: Bearer {{almaz}}
+
+### 5 · PATCH /orders/3/status — 200 courier/staff, 403 customers (role)
+PATCH {{api}}/orders/3/status
+Authorization: Bearer {{courier}}
+Content-Type: application/json
+
+{ "status": "DELIVERED" }
+
+### 6 · GET /orders/9999 — the same 404 body as call 1's hidden order
+# Both answer: {"statusCode":404,"message":"Order not found",...}
+GET {{api}}/orders/9999
+Authorization: Bearer {{almaz}}
+
+### 7 · Full automated proof
+# npm run build
+# ./authz-matrix.sh        (24 calls read from rules.md)
+# ./auth-flow.sh           (Day 61 JWT lifecycle still passes)
+# npm test && npm run lint && npm run test:e2e

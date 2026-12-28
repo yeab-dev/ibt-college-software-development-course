@@ -1,0 +1,5 @@
+<h1>Order confirmed</h1>
+<p>Hello {{customer}},</p>
+<p>Your order <strong>#{{id}}</strong> at {{restaurantName}} is confirmed.</p>
+<ul>{{#each lines}}<li>{{quantity}} × {{name}} — {{unitPriceFormatted}}</li>{{/each}}</ul>
+<p><strong>Total: {{totalFormatted}}</strong></p>

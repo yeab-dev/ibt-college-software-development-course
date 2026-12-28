@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- Day 63: open this from file:// and again from a local HTTP server.
+     CORS is enforced by the BROWSER, so only a browser demonstrates it. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Addis Eats — CORS demonstration</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; max-width: 48rem; margin: 3rem auto; }
+      code { background: #f2f2f2; padding: 0.1rem 0.3rem; }
+      pre { background: #f6f6f6; padding: 1rem; overflow-x: auto; }
+    </style>
+  </head>
+  <body>
+    <h1>Who may read this response?</h1>
+    <p>
+      This page asks <code>http://localhost:3000/api/v1/restaurants</code> for
+      the public menu. Start the API with
+      <code>CORS_ORIGINS=https://addiseats.et</code> before trying it.
+    </p>
+    <button id="go">Fetch the menu</button>
+    <pre id="out">Waiting…</pre>
+    <p>
+      Opened as <code>file://</code>, the origin is <code>null</code>, which is
+      not on the allow-list: the request may reach the server, but the browser
+      will not hand the response to this script. Serve the same file from an
+      allowed origin and the read succeeds. <code>curl</code> succeeds in both
+      cases — it does not implement CORS.
+    </p>
+    <script>
+      document.getElementById('go').addEventListener('click', async () => {
+        const out = document.getElementById('out');
+        try {
+          const res = await fetch('http://localhost:3000/api/v1/restaurants');
+          out.textContent = `${res.status} ${res.statusText}\n${await res.text()}`;
+        } catch (err) {
+          out.textContent = `Blocked by the browser: ${err.message}`;
+        }
+      });
+    </script>
+  </body>
+</html>

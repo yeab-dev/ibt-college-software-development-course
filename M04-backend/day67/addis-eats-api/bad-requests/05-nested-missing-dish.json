@@ -1,0 +1,7 @@
+{
+  "customer": "Almaz",
+  "area": "Bole",
+  "restaurantId": 1,
+  "telebirrPhone": "0912345678",
+  "lines": [{ "quantity": 2 }]
+}

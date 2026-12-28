@@ -1,0 +1,5 @@
+[
+  { "message": "I was charged twice for my order", "expect": { "category": "BILLING" } },
+  { "message": "My order is late", "expect": { "category": "ORDER" } },
+  { "message": "I cannot log in", "expect": { "category": "ACCOUNT" } }
+]
