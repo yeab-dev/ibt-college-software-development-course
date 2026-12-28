@@ -79,7 +79,6 @@
     "newman": "^6.2.1",
     "newman-reporter-htmlextra": "^1.23.1",
     "@types/nodemailer": "^6.4.17",
-    "@types/multer": "^2.0.0",
-    "@types/handlebars": "^4.7.0"
+    "@types/multer": "^2.0.0"
   }
 }

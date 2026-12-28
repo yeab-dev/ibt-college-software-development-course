@@ -1,5 +1,4 @@
 import type { OrderStatus } from '../../orders/orders.types.js';
-import type { Role } from '../roles.js';
 
 export const ORDER_STATUS_EVENT = 'order.status.changed';
 export const DISH_UPDATED_EVENT = 'dish.updated';

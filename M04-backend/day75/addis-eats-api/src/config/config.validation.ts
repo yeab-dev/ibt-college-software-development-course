@@ -1,4 +1,4 @@
-import * as Joi from 'joi';
+import Joi from 'joi';
 
 export const configSchema = Joi.object({
   NODE_ENV: Joi.string().valid('development', 'production', 'test', 'docs').default('development'),
@@ -23,3 +23,14 @@ export const configSchema = Joi.object({
   SMTP_PORT: Joi.number().default(587),
   LOG_LEVEL: Joi.string().default('info'),
 });
+
+/** @nestjs/config v12 expects a Standard Schema object for `validationSchema`;
+ * Joi exposes `validate()` instead, so bridge through the `validate` hook. */
+export function validateConfig(config: Record<string, unknown>): Record<string, unknown> {
+  const { error, value } = configSchema.validate(config, {
+    abortEarly: false,
+    allowUnknown: true,
+  });
+  if (error) throw error;
+  return value as Record<string, unknown>;
+}

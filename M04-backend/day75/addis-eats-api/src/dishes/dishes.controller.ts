@@ -6,7 +6,6 @@ import {
   ParseIntPipe,
   Patch,
   Post,
-  UploadedFile,
   UseInterceptors,
   Query,
   Res,

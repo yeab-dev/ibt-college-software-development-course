@@ -7,7 +7,6 @@ import {
   Param,
   ParseIntPipe,
   Post,
-  UploadedFile,
   UseInterceptors,
   Query,
   Res,
@@ -25,12 +24,11 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import type { Response } from 'express';
-import { BadRequestException, Inject } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { assertImage, STORAGE, type StorageService } from '../common/storage/storage.service.js';
 import { UploadedFile, type UploadedImage } from '../common/storage/image-upload.decorator.js';
 import { CheckImagePolicy } from '../common/storage/image-policy.guard.js';
-import { DishDto } from '../dishes/dto/dish.dto.js';
 import { Public } from '../auth/decorators/public.decorator.js';
 import { Roles } from '../common/decorators/roles.decorator.js';
 import { ParseAreaPipe } from '../common/pipes/parse-area.pipe.js';

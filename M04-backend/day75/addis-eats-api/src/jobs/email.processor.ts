@@ -1,6 +1,6 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
-import { Logger } from '@nestjs/common';
 import { Job } from 'bullmq';
+import { PinoLogger } from 'nestjs-pino';
 import { Inject, Injectable } from '@nestjs/common';
 import { MAILER, type MailerService } from '../common/mail/mailer.service.js';
 import { maskEmail } from '../common/mail/mailer.service.js';
@@ -16,14 +16,14 @@ interface ConfirmationData {
 @Injectable()
 @Processor(QUEUE_NAME)
 export class EmailProcessor extends WorkerHost {
-  private readonly logger = new Logger(EmailProcessor.name);
-
   constructor(
     private readonly notifications: NotificationsService,
     private readonly orders: OrdersService,
     @Inject(MAILER) private readonly mailer: MailerService,
+    private readonly logger: PinoLogger,
   ) {
     super();
+    this.logger.setContext(EmailProcessor.name);
   }
 
   async process(job: Job<ConfirmationData>): Promise<void> {

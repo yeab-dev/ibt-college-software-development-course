@@ -1,15 +1,19 @@
-import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { PinoLogger } from 'nestjs-pino';
 import OpenAI from 'openai';
 import type { AiRequest, AiResponse, AiService } from './ai.service.js';
 
 @Injectable()
 export class OpenAiService implements AiService {
-  private readonly logger = new Logger(OpenAiService.name);
   private readonly client?: OpenAI;
   private readonly model: string;
 
-  constructor(config: ConfigService) {
+  constructor(
+    config: ConfigService,
+    private readonly logger: PinoLogger,
+  ) {
+    this.logger.setContext(OpenAiService.name);
     const key = config.get<string>('OPENAI_API_KEY');
     this.client = key ? new OpenAI({ apiKey: key }) : undefined;
     this.model = config.get<string>('OPENAI_MODEL') ?? 'gpt-4o-mini';

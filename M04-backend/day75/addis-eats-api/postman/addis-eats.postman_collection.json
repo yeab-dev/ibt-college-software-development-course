@@ -345,7 +345,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"email\":\"almaz@example.com\",\"password\":\"wrong\"}"
+              "raw": "{\"email\":\"almaz@example.com\",\"password\":\"WrongPassword123!\"}"
             }
           },
           "event": [
@@ -1084,7 +1084,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"restaurantId\":1,\"lines\":[{\"dishId\":1,\"quantity\":2}]}"
+              "raw": "{\"customer\":\"Almaz\",\"area\":\"Bole\",\"telebirrPhone\":\"0912345678\",\"restaurantId\":1,\"lines\":[{\"dishId\":1,\"quantity\":2}]}"
             }
           },
           "event": [
@@ -1123,7 +1123,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"restaurantId\":1,\"customerId\":2,\"lines\":[{\"dishId\":1,\"quantity\":1}]}"
+              "raw": "{\"customer\":\"Almaz\",\"area\":\"Bole\",\"telebirrPhone\":\"0912345678\",\"restaurantId\":1,\"customerId\":2,\"lines\":[{\"dishId\":1,\"quantity\":1}]}"
             }
           },
           "event": [
@@ -1162,7 +1162,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"restaurantId\":3,\"lines\":[{\"dishId\":5,\"quantity\":1}]}"
+              "raw": "{\"customer\":\"Almaz\",\"area\":\"Bole\",\"telebirrPhone\":\"0912345678\",\"restaurantId\":3,\"lines\":[{\"dishId\":5,\"quantity\":1}]}"
             }
           },
           "event": [
@@ -1384,7 +1384,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"restaurantId\":3,\"lines\":[{\"dishId\":5,\"quantity\":1}]}"
+              "raw": "{\"customer\":\"Almaz\",\"area\":\"Bole\",\"telebirrPhone\":\"0912345678\",\"restaurantId\":3,\"lines\":[{\"dishId\":5,\"quantity\":1}]}"
             }
           },
           "event": [

@@ -1,7 +1,8 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
+import { PinoLogger } from 'nestjs-pino';
 import {
   ORDER_CONFIRMED, ORDER_STATUS, QUEUE_NAME, SWEEP_STALE,
 } from '../common/jobs/job.constants.js';
@@ -17,9 +18,12 @@ import { currentReqId } from '../common/observability/request-context.js';
  */
 @Injectable()
 export class NotificationsListener {
-  private readonly logger = new Logger(NotificationsListener.name);
-
-  constructor(@InjectQueue(QUEUE_NAME) private readonly queue: Queue) {}
+  constructor(
+    @InjectQueue(QUEUE_NAME) private readonly queue: Queue,
+    private readonly logger: PinoLogger,
+  ) {
+    this.logger.setContext(NotificationsListener.name);
+  }
 
   @OnEvent(ORDER_STATUS_EVENT)
   async onOrderStatus(e: OrderStatusChanged): Promise<void> {

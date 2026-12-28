@@ -1,11 +1,15 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleInit } from '@nestjs/common';
 import { monitorEventLoopDelay } from 'node:perf_hooks';
+import { PinoLogger } from 'nestjs-pino';
 
 /** Day 68: watch the loop instead of guessing that it is free. */
 @Injectable()
 export class EventLoopService implements OnModuleInit {
-  private readonly logger = new Logger(EventLoopService.name);
   private lagMs = 0;
+
+  constructor(private readonly logger: PinoLogger) {
+    this.logger.setContext(EventLoopService.name);
+  }
 
   onModuleInit(): void {
     const histogram = monitorEventLoopDelay({ resolution: 20 });

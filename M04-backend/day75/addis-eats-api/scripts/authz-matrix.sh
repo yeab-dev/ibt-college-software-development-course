@@ -21,11 +21,13 @@ for spec in \
   call "$role" "$token" GET  '/restaurants'            200 'list restaurants'
   call "$role" "$token" GET  '/dishes'                 200 'list dishes'
   call "$role" "$token" GET  '/orders'                 200 'list own orders'
-  call "$role" "$token" GET  '/orders/1'               "$( [ "$role" = almaz ] || [ "$role" = staff ] && echo 200 || echo 404 )" 'read Almaz order 1'
+  call "$role" "$token" GET  '/orders/1'               "$( [ "$role" = almaz ] || [ "$role" = kitchen ] || [ "$role" = staff ] && echo 200 || echo 404 )" 'read Almaz order 1'
   call "$role" "$token" GET  '/orders/2'               "$( [ "$role" = dawit ] || [ "$role" = courier ] || [ "$role" = staff ] && echo 200 || echo 404 )" 'read Dawit order 2'
-  call "$role" "$token" POST '/orders'                 "$( [ "$role" = almaz ] || [ "$role" = staff ] && echo 201 || echo 201 )" 'place order'
+  actual=$(status -X POST "$API/orders" -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+    -d '{"customer":"Almaz","area":"Bole","telebirrPhone":"0912345678","restaurantId":1,"lines":[{"dishId":1,"quantity":1}]}')
+  check "$role place order" 201 "$actual"
   call "$role" "$token" PATCH '/dishes/1'              "$( [ "$role" = kitchen ] || [ "$role" = staff ] && echo 200 || echo 403 )" 'edit own dish 1'
-  call "$role" "$token" PATCH '/dishes/3'              "$( [ "$role" = staff ] && echo 200 || echo 404 )" 'edit other kitchen dish 3'
+  call "$role" "$token" PATCH '/dishes/3'              "$( [ "$role" = staff ] && echo 200 || { [ "$role" = kitchen ] && echo 404 || echo 403; } )" 'edit other kitchen dish 3'
   call "$role" "$token" POST '/auth/logout'            204 'logout'
 done
 finish

@@ -3,6 +3,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { ConfigService } from '@nestjs/config';
 import { QUEUE_NAME } from '../common/jobs/job.constants.js';
 import { redisOptions } from '../common/jobs/redis-connection.js';
+import { ObservabilityModule } from '../common/observability/observability.module.js';
 import { NotificationsModule } from '../notifications/notifications.module.js';
 import { OrdersModule } from '../orders/orders.module.js';
 import { CleanupProcessor } from './cleanup.processor.js';
@@ -21,6 +22,7 @@ import { NotificationsListener } from './notifications.listener.js';
     }),
     NotificationsModule,
     OrdersModule,
+    ObservabilityModule,
   ],
   providers: [EmailProcessor, CleanupProcessor, NotificationsListener],
   exports: [NotificationsListener],

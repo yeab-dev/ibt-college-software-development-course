@@ -4,7 +4,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ScheduleModule } from '@nestjs/schedule';
 import { BullModule } from '@nestjs/bullmq';
-import { configSchema } from './config/config.validation.js';
+import { JwtModule } from '@nestjs/jwt';
+import { validateConfig } from './config/config.validation.js';
 import { redisOptions } from './common/jobs/redis-connection.js';
 import { StorageModule } from './common/storage/storage.module.js';
 import { MailModule } from './common/mail/mail.module.js';
@@ -15,8 +16,7 @@ import { JobsModule } from './jobs/jobs.module.js';
 import { OrdersGateway } from './orders/orders.gateway.js';
 import { RestaurantsGateway } from './restaurants/restaurants.gateway.js';
 import { WsAuthService } from './common/websocket/ws-auth.service.js';
-import { EventLoopService } from './common/observability/event-loop.service.js';
-import { BlockingService } from './common/observability/blocking.service.js';
+import { ObservabilityModule } from './common/observability/observability.module.js';
 import { BlockController } from './common/observability/block.controller.js';
 import { ImagePolicyGuard } from './common/storage/image-policy.guard.js';
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -40,7 +40,7 @@ import { PaymentsModule } from './payments/payments.module.js';
 @Module({
   imports: [
     structuredLogger(),
-    ConfigModule.forRoot({ isGlobal: true, validationSchema: configSchema }),
+    ConfigModule.forRoot({ isGlobal: true, validate: validateConfig }),
     EventEmitterModule.forRoot(),
     ScheduleModule.forRoot(),
     BullModule.forRootAsync({
@@ -49,6 +49,8 @@ import { PaymentsModule } from './payments/payments.module.js';
         connection: redisOptions(config.getOrThrow<string>('REDIS_URL')),
       }),
     }),
+    JwtModule.register({}),
+    ObservabilityModule,
     StorageModule,
     MailModule,
     AiModule,
@@ -92,8 +94,6 @@ import { PaymentsModule } from './payments/payments.module.js';
     OrdersGateway,
     RestaurantsGateway,
     WsAuthService,
-    EventLoopService,
-    BlockingService,
     // Logging is outermost so its duration includes the timeout machinery.
     { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor },
     { provide: APP_INTERCEPTOR, useClass: TimeoutInterceptor },

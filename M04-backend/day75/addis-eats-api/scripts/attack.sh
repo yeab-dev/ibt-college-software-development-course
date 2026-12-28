@@ -10,13 +10,13 @@ SHARP_PNG='\x89PNG\r\n\x1a\n'
 
 check '01 no token on /orders' 401 "$(status "$API/orders")"
 check '02 tampered token' 401 "$(status "$API/orders" -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.bad.sig')"
-check '03 invalid login' 401 "$(status -X POST "$API/auth/login" -H 'Content-Type: application/json' -d '{"email":"almaz@example.com","password":"wrong"}')"
+check '03 invalid login' 401 "$(status -X POST "$API/auth/login" -H 'Content-Type: application/json' -d '{"email":"almaz@example.com","password":"WrongPassword123!"}')"
 check '04 unknown area' 400 "$(status "$API/restaurants/by-area?area=adama")"
-check '05 negative paging' 400 "$(status "$API/orders?limit=-1")"
-check '06 mass assignment on create order' 400 "$(status -X POST "$API/orders" -H "Authorization: Bearer $ALMAZ" -H 'Content-Type: application/json' -d '{"restaurantId":1,"lines":[{"dishId":1,"quantity":1}],"customerId":2}')"
+check '05 negative paging' 400 "$(status "$API/orders?limit=-1" -H "Authorization: Bearer $ALMAZ")"
+check '06 mass assignment on create order' 400 "$(status -X POST "$API/orders" -H "Authorization: Bearer $ALMAZ" -H 'Content-Type: application/json' -d '{"customer":"Almaz","area":"Bole","telebirrPhone":"0912345678","restaurantId":1,"lines":[{"dishId":1,"quantity":1}],"customerId":2}')"
 check '07 Dawit reads Almaz order 1 (404 not 403)' 404 "$(status "$API/orders/1" -H "Authorization: Bearer $DAWIT")"
 check '08 malformed id' 400 "$(status "$API/orders/abc" -H "Authorization: Bearer $STAFF")"
-check '09 closed restaurant order' 409 "$(status -X POST "$API/orders" -H "Authorization: Bearer $ALMAZ" -H 'Content-Type: application/json' -d '{"restaurantId":3,"lines":[{"dishId":5,"quantity":1}]}')"
+check '09 closed restaurant order' 409 "$(status -X POST "$API/orders" -H "Authorization: Bearer $ALMAZ" -H 'Content-Type: application/json' -d '{"customer":"Almaz","area":"Bole","telebirrPhone":"0912345678","restaurantId":3,"lines":[{"dishId":5,"quantity":1}]}')"
 check '11 kitchen edits other kitchen dish' 404 "$(status -X PATCH "$API/dishes/3" -H "Authorization: Bearer $KITCHEN" -H 'Content-Type: application/json' -d '{"priceSantim":1}')"
 check '12 mass assignment on dish PATCH' 400 "$(status -X PATCH "$API/dishes/1" -H "Authorization: Bearer $KITCHEN" -H 'Content-Type: application/json' -d '{"restaurantId":2}')"
 
